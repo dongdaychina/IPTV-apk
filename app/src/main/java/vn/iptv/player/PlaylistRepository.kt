@@ -31,18 +31,6 @@ class PlaylistRepository(private val ctx: Context) {
         .readTimeout(120, TimeUnit.SECONDS)
         .build()
 
-    init {
-        // Chuyển từ bản cũ (1 nguồn duy nhất) sang danh sách nhiều nguồn.
-        if (!prefs.contains("playlists_json")) {
-            val old = prefs.getString("source", "").orEmpty()
-            if (old.isNotBlank()) {
-                val p = Playlist(UUID.randomUUID().toString(), "Danh sách 1", old)
-                playlists = listOf(p)
-                activeId = p.id
-            }
-        }
-    }
-
     var playlists: List<Playlist>
         get() {
             val s = prefs.getString("playlists_json", null) ?: return emptyList()
@@ -80,6 +68,19 @@ class PlaylistRepository(private val ctx: Context) {
     var favorites: Set<String>
         get() = prefs.getStringSet("fav", emptySet()) ?: emptySet()
         set(v) = prefs.edit().putStringSet("fav", HashSet(v)).apply()
+
+    init {
+        // Chuyển từ bản cũ (1 nguồn duy nhất) sang danh sách nhiều nguồn.
+        // Đặt SAU các khai báo playlists/activeId để Kotlin cho phép dùng.
+        if (!prefs.contains("playlists_json")) {
+            val old = prefs.getString("source", "").orEmpty()
+            if (old.isNotBlank()) {
+                val p = Playlist(UUID.randomUUID().toString(), "Danh sách 1", old)
+                playlists = listOf(p)
+                activeId = p.id
+            }
+        }
+    }
 
     private fun cacheFile(id: String) = File(ctx.filesDir, "playlist_$id.m3u")
     private fun epgFile(id: String) = File(ctx.filesDir, "epg_$id.bin")
